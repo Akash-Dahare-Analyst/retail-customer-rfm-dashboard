@@ -1,0 +1,186 @@
+-------------------------------------------------
+
+Average Order Value = DIVIDE([Total revenue],[Total Orders],0)
+
+-------------------------------------------------
+
+Customers = calculate(DISTINCTCOUNT(cleaned_online_retail[customer_id]),cleaned_online_retail[remarks] = "Genuine Transaction")
+
+-------------------------------------------------
+
+Repeat Customer = 
+COUNTROWS(
+          FILTER(VALUES(cleaned_online_retail[customer_id]),NOT(ISBLANK(cleaned_online_retail[customer_id]))
+           && CALCULATE(DISTINCTCOUNT(cleaned_online_retail[invoice_no]),cleaned_online_retail[remarks] = "Genuine Transaction") > 1 ))
+
+-------------------------------------------------
+
+Repeat Customer Rate = DIVIDE([Repeat Customer],[Total Customers])
+
+-------------------------------------------------
+
+Top 10 Intl Revenue = 
+VAR IntlCountries =
+    FILTER (
+        ALLSELECTED (cleaned_online_retail[Country] ),
+    cleaned_online_retail[Country] <> "United Kingdom"
+            && NOT ISBLANK (cleaned_online_retail[Country] )
+    )
+VAR Top10Table =
+    TOPN (
+        10,
+        IntlCountries,
+        [Total Revenue],
+        DESC
+    )
+RETURN
+    IF (
+        SELECTEDVALUE (cleaned_online_retail[Country] ) IN Top10Table,
+        [Total Revenue]
+    )
+
+-------------------------------------------------
+
+Top 10 Products Revenue = 
+VAR adasfees =
+    FILTER (
+        ALLSELECTED (cleaned_online_retail[description] ),
+    Not(cleaned_online_retail[description] IN{"DOTCOM POSTAGE","POSTAGE"})
+            && NOT ISBLANK (cleaned_online_retail[description] )
+    )
+VAR Top10Table =
+    TOPN (
+        10,
+        adasfees,
+        [Total Revenue],
+        DESC
+    )
+RETURN
+
+    IF (
+        SELECTEDVALUE (cleaned_online_retail[description] ) IN Top10Table,
+        [Total Revenue]
+    )
+
+-------------------------------------------------
+
+Top Country & Share = 
+VAR TotalRev = [Total Revenue]
+VAR TopTable =
+    TOPN (
+        1,
+        VALUES ( cleaned_online_retail[country]),
+        [Total Revenue],
+        DESC
+    )
+VAR TopCountryName =
+    CONCATENATEX ( TopTable, cleaned_online_retail[country], ", " )
+VAR TopCountryRev =
+    MAXX ( TopTable, [Total Revenue] )
+VAR TopShare =
+    DIVIDE ( TopCountryRev, TotalRev )
+RETURN
+    TopCountryName & " (" & FORMAT ( TopShare, "0.0%" ) & ")"
+
+-------------------------------------------------
+
+Total Countries = DISTINCTCOUNT(cleaned_online_retail[country])
+
+-------------------------------------------------
+
+Total Customers = COUNTROWS(customer_rfm)
+
+-------------------------------------------------
+
+Total Orders = CALCULATE(DISTINCTCOUNT(cleaned_online_retail[invoice_no]),cleaned_online_retail[remarks] = "Genuine Transaction")
+
+-------------------------------------------------
+
+Total Products = CALCULATE(DISTINCTCOUNT(cleaned_online_retail[stock_code]),cleaned_online_retail[remarks] = "Genuine Transaction")
+
+-------------------------------------------------
+
+Total Quantity = SUMX(FILTER(cleaned_online_retail, cleaned_online_retail[Quantity] > 0), cleaned_online_retail[Quantity])
+
+-------------------------------------------------
+
+Total revenue = sum(cleaned_online_retail[line_total])
+
+-------------------------------------------------
+
+At Risk = CALCULATE(COUNTROWS(customer_rfm),KEEPFILTERS(customer_rfm[customer_segment] = "At Risk"))
+
+-------------------------------------------------
+
+Average Frequency = AVERAGE(customer_rfm[frequency])
+
+-------------------------------------------------
+
+Average Monetary = AVERAGE(customer_rfm[monetary])
+
+-------------------------------------------------
+
+Average recency = AVERAGE(customer_rfm[recency])
+
+-------------------------------------------------
+
+Avg Last Purcahse Gap = 
+CALCULATE(AVERAGE(customer_rfm[recency]),NOT(customer_rfm[customer_segment] in {"Zero Net Spend","Net Return"}))
+
+-------------------------------------------------
+
+Champion = CALCULATE(COUNTROWS(customer_rfm),KEEPFILTERS(customer_rfm[customer_segment] = "Champions"))
+
+-------------------------------------------------
+
+Customer Type = 
+IF (
+    customer_rfm[frequency] > 1,
+    "Repeat Buyers",
+    "One-Time Buyers"
+)
+
+-------------------------------------------------
+
+Lost = CALCULATE(COUNTROWS(customer_rfm),KEEPFILTERS(customer_rfm[customer_segment] = "Lost"))
+
+-------------------------------------------------
+
+Loyal Customer = CALCULATE(COUNTROWS(customer_rfm),KEEPFILTERS(customer_rfm[customer_segment] = "Loyal Customers"))
+
+-------------------------------------------------
+
+Repeat Purchase Rate = 
+VAR TotalCustomers =
+                    Calculate(
+                                DISTINCTCOUNT(customer_rfm[customer_id]),NOT (customer_rfm[customer_segment] IN {"Zero Net Spend","Net Return"}))
+
+VAR RepeatCustomers =
+                    Calculate(
+                                DISTINCTCOUNT(customer_rfm[customer_id]), customer_rfm[frequency] > 1 , NOT (customer_rfm[customer_segment] IN{"Zero Net Spend","Net Return"}))
+
+RETURN
+DIVIDE(RepeatCustomers,TotalCustomers)
+
+-------------------------------------------------
+
+Revenue at Risk = CALCULATE(SUM(cleaned_online_retail[line_total]),KEEPFILTERS(customer_rfm[customer_segment] IN {"At Risk","Lost"}))
+
+-------------------------------------------------
+
+Date Table = 
+ADDCOLUMNS(
+    CALENDAR(
+        MIN('cleaned_online_retail'[invoice_date]),
+        MAX('cleaned_online_retail'[invoice_date])
+    ),
+    "Year", YEAR([Date]),
+    "Quarter", "Q" & QUARTER([Date]),
+    "Month Number", MONTH([Date]),
+    "Month Short", FORMAT([Date], "MMM"),
+    "Year-Month", FORMAT([Date], "YYYY-MM"),
+    "Weekday", FORMAT([Date], "ddd")
+)
+
+
+-------------------------------------------------

@@ -174,6 +174,7 @@ Retail-RFM-Customer-Analytics/
 │
 ├── Dashboard/
 │   └── customer_rfm_analysis.pbix
+
 │
 ├── Images/
 │   ├── screenshot_1.png
@@ -182,15 +183,19 @@ Retail-RFM-Customer-Analytics/
 │   ├── screenshot_4.png
 │   └── screenshot_5.png
 │
+
 ├── Measures/
 │   └── DAX Measures
 │
+
 ├── Dataset/
 │   └── raw_dataset.csv
 │
+
 ├── Scripts/
 │   └── customer_rfm_analysis.sql
 │
+
 └── README.md
 
 ## Conclusion
@@ -203,7 +208,7 @@ The ultimate goal is to help retail businesses make more informed decisions arou
 
 ---
 
-**Author:** [Your Name]
+**Author:** Akash Kumar Dahare
 
 **Tools:** SQL | Power BI | DAX | Power Query
 
